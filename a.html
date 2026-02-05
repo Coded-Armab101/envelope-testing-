@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cinematic Book-Style Envelope</title>
+    <style>
+        :root {
+            /* HIGH CONTRAST COLORS */
+            --envelope-color: #f4f1e6; /* Creamy Paper */
+            --bg-color: #1a1a1a;       /* Dark charcoal background */
+            --seal-color: #8b0000;     /* Deep Blood Red */
+            
+            /* TIMING - 20 Seconds total sequence */
+            --open-duration: 18s; 
+            --heavy-ease: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            perspective: 3000px;
+        }
+
+        /* Full Screen Paper Texture */
+        .texture {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.15;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* THE REVEALED PAGE (The "Book" inside) */
+        .content-page {
+            position: absolute;
+            width: 100vw;
+            height: 100vh;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1;
+            box-shadow: inset 0 0 100px rgba(0,0,0,0.1);
+        }
+
+        .content-text {
+            font-family: 'Georgia', serif;
+            font-size: 2rem;
+            color: #333;
+            opacity: 0;
+            transition: opacity 5s ease;
+            transition-delay: 14s; /* Appear only after cover is mostly open */
+        }
+
+        /* THE COVER (The Envelope) */
+        .envelope-cover {
+            position: absolute;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--envelope-color);
+            z-index: 10;
+            transform-origin: top; /* This makes it open like a horizontal book lid */
+            transition: transform var(--open-duration) var(--heavy-ease), 
+                        opacity 4s var(--heavy-ease);
+            transition-delay: 0s, 16s; /* Fades out at the end */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+        }
+
+        /* Triangle "Flap" Silhouette on the cover */
+        .envelope-cover::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.03);
+            clip-path: polygon(0 0, 100% 0, 50% 55%);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* WAX SEAL - Click this to start */
+        .wax-seal {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            background-color: var(--seal-color);
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-family: serif;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4), inset -3px -3px 8px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease, opacity 2s ease;
+        }
+
+        .wax-seal:hover { transform: scale(1.05); }
+
+        /* TRIGGER OPENING */
+        .is-open .envelope-cover {
+            transform: rotateX(115deg); /* Swinging up like a book lid */
+            opacity: 0;
+        }
+
+        .is-open .wax-seal {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .is-open .content-text {
+            opacity: 1;
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: 15%;
+            font-family: 'Brush Script MT', cursive;
+            font-size: 2rem;
+            color: #8c8a84;
+            z-index: 15;
+            transition: opacity 1s ease;
+        }
+        .is-open .instruction { opacity: 0; }
+
+    </style>
+</head>
+<body>
+
+    <div class="texture"></div>
+
+    <div class="content-page">
+        <div class="content-text">Welcome to the Event</div>
+    </div>
+
+    <div class="envelope-cover" id="cover">
+        <div class="wax-seal" id="seal">M&J</div>
+        <div class="instruction">Click the seal to reveal</div>
+    </div>
+
+    <script>
+        const seal = document.getElementById('seal');
+        const body = document.body;
+
+        seal.addEventListener('click', () => {
+            // This triggers the 20-second slow open
+            body.classList.add('is-open');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The 20-Second Reveal</title>
+    <style>
+        :root {
+            --paper-color: #fdfaf3;
+            --seal-color: #f4f1e6;
+            --background: #d4cfc1;
+            
+            /* ULTRA SLOW TIMING */
+            --total-duration: 12s; /* Flap speed */
+            --fade-duration: 8s;   /* Envelope fade speed */
+            --card-delay: 10s;     /* When the card starts showing */
+            
+            /* This curve mimics a heavy, physical object moving with effort */
+            --super-heavy-ease: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+        }
+
+        body {
+            background-color: var(--background);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Subtle global grain */
+        .noise-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            opacity: 0.07;
+            z-index: 100;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='5' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 90vw;
+            max-width: 500px;
+            height: 700px;
+            perspective: 3000px;
+        }
+
+        /* The Envelope Container */
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--paper-color);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.1);
+            transition: opacity var(--fade-duration) var(--super-heavy-ease);
+            transition-delay: 8s; /* Envelope starts disappearing halfway through */
+            z-index: 10;
+        }
+
+        /* Flaps */
+        .flap {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--paper-color);
+        }
+
+        .flap-top {
+            clip-path: polygon(0 0, 100% 0, 50% 50%);
+            transform-origin: top;
+            z-index: 15;
+            transition: transform var(--total-duration) var(--super-heavy-ease);
+        }
+
+        .flap-left { clip-path: polygon(0 0, 50% 50%, 0 100%); background-color: #f5f2e8; z-index: 12; }
+        .flap-right { clip-path: polygon(100% 0, 50% 50%, 100% 100%); background-color: #f5f2e8; z-index: 12; }
+        .flap-bottom { clip-path: polygon(0 100%, 100% 100%, 50% 50%); z-index: 11; }
+
+        /* The Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90px;
+            height: 90px;
+            background: var(--seal-color);
+            border-radius: 50%;
+            z-index: 20;
+            cursor: pointer;
+            box-shadow: 
+                5px 8px 20px rgba(0,0,0,0.1),
+                inset -3px -3px 10px rgba(0,0,0,0.15),
+                inset 4px 4px 10px rgba(255,255,255,0.7);
+            transition: 
+                transform var(--total-duration) var(--super-heavy-ease),
+                opacity 5s ease-in;
+            transition-delay: 0s, 6s; /* Fades out later in the motion */
+        }
+
+        .wax-seal::after {
+            content: 'M&J';
+            font-family: 'Georgia', serif;
+            font-size: 1.5rem;
+            color: rgba(0,0,0,0.12);
+            font-style: italic;
+        }
+
+        /* The Final Card Reveal */
+        .inner-card {
+            position: absolute;
+            width: 96%;
+            height: 96%;
+            top: 2%;
+            left: 2%;
+            background: #ffffff;
+            /* Card texture */
+            background-image: linear-gradient(to bottom, transparent, rgba(0,0,0,0.01)),
+                              url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            transition: 
+                opacity var(--fade-duration) var(--super-heavy-ease),
+                transform var(--fade-duration) var(--super-heavy-ease);
+            transition-delay: var(--card-delay);
+            box-shadow: 0 15px 45px rgba(0,0,0,0.05);
+        }
+
+        /* ACTIVE STATE (When clicked) */
+        .is-open .flap-top {
+            transform: rotateX(175deg);
+        }
+
+        .is-open .wax-seal {
+            transform: translate(-50%, -280%) rotateX(150deg);
+            opacity: 0;
+        }
+
+        .is-open .envelope {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .is-open .inner-card {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: 22%;
+            width: 100%;
+            text-align: center;
+            font-family: 'Brush Script MT', cursive;
+            font-size: 1.8rem;
+            color: #8c8a84;
+            z-index: 25;
+            transition: opacity 2s ease;
+        }
+        .is-open .instruction { opacity: 0; }
+
+    </style>
+</head>
+<body>
+
+    <div class="noise-overlay"></div>
+
+    <div class="envelope-wrapper" id="container">
+        <div class="envelope">
+            <div class="flap flap-top"></div>
+            <div class="flap flap-left"></div>
+            <div class="flap flap-right"></div>
+            <div class="flap flap-bottom"></div>
+            
+            <div class="wax-seal" id="seal"></div>
+            
+            <div class="instruction">
+                Esta invitación es <br> exclusiva para ti
+            </div>
+        </div>
+
+        <div class="inner-card"></div>
+    </div>
+
+    <script>
+        const seal = document.getElementById('seal');
+        const container = document.getElementById('container');
+
+        seal.addEventListener('click', () => {
+            container.classList.add('is-open');
+        });
+    </script>
+</body>
+</html>

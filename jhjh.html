@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>High-Contrast Paper Reveal</title>
+    <style>
+        :root {
+            /* Let's use a slightly warmer cream so it stands out from white */
+            --paper-color: #fdfaf3; 
+            --seal-color: #a33b3b; /* A deep red wax stands out better */
+            --desk-bg: #2c2c2a;    /* Dark background to make the paper "pop" */
+            
+            --open-speed: 18s; 
+            --heavy-ease: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--desk-bg); 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: serif;
+        }
+
+        /* The Paper Grain - Making it slightly more visible */
+        .texture-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            opacity: 0.12; /* Increased visibility */
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .container {
+            position: relative;
+            width: 90vw;
+            height: 80vh;
+            max-width: 800px;
+            perspective: 2500px;
+        }
+
+        /* BOTTOM PAGE (The content) */
+        .page-bottom {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--paper-color);
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); /* Deep shadow on the desk */
+        }
+
+        /* TOP PAGE (The cover) */
+        .page-top {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--paper-color);
+            z-index: 10;
+            transform-origin: top;
+            transition: transform var(--open-speed) var(--heavy-ease), 
+                        opacity 4s ease-in;
+            transition-delay: 0s, 16s; /* Fades at the very end */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            
+            /* This shadow creates the line between the two pages */
+            box-shadow: inset 0 -5px 20px rgba(0,0,0,0.05), 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* WAX SEAL - Red color for visibility */
+        .wax-seal {
+            width: 80px;
+            height: 80px;
+            background-color: var(--seal-color);
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.3), inset -2px -2px 5px rgba(0,0,0,0.4);
+            animation: pulse 2s infinite; /* So you know where to click */
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* TEXT ON COVER */
+        .instruction {
+            position: absolute;
+            bottom: 15%;
+            color: #555;
+            font-style: italic;
+            font-size: 1.5rem;
+        }
+
+        /* OPENING STATE */
+        .is-open .page-top {
+            transform: rotateX(120deg); /* Lifts up and back */
+            opacity: 0;
+        }
+
+        .is-open .wax-seal {
+            display: none;
+        }
+
+        .inner-content {
+            font-size: 2rem;
+            color: #333;
+            opacity: 0;
+            transition: opacity 3s ease;
+            transition-delay: 12s; /* Shows up only when cover is mostly gone */
+        }
+
+        .is-open .inner-content {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="texture-overlay"></div>
+
+    <div class="container" id="cardContainer">
+        
+        <div class="page-bottom">
+            <div class="inner-content">Your Hidden Message</div>
+        </div>
+
+        <div class="page-top" id="cover">
+            <div class="wax-seal" id="seal">M&J</div>
+            <div class="instruction">Click the seal to open</div>
+        </div>
+
+    </div>
+
+    <script>
+        const seal = document.getElementById('seal');
+        const container = document.getElementById('cardContainer');
+
+        seal.addEventListener('click', () => {
+            container.classList.add('is-open');
+        });
+    </script>
+</body>
+</html>

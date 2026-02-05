@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Invitation Reveal</title>
+    <style>
+        :root {
+            /* Change these to edit colors */
+            --paper-color: #fdfaf3;
+            --seal-color: #f4f1e6;
+            --background: #d4cfc1;
+            --transition-speed: 1.2s;
+        }
+
+        body {
+            background-color: var(--background);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'serif';
+        }
+
+        /* Texture Overlay for the whole project */
+        .noise {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            opacity: 0.05;
+            z-index: 10;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 90vw;
+            max-width: 500px;
+            height: 700px;
+            perspective: 2000px;
+        }
+
+        /* The Envelope Base (Back side) */
+        .envelope {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--paper-color);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            transition: opacity var(--transition-speed) ease;
+        }
+
+        /* Front Flaps (The "X" shape) */
+        .flap {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: var(--paper-color);
+            z-index: 2;
+        }
+
+        .flap-top {
+            clip-path: polygon(0 0, 100% 0, 50% 50%);
+            transform-origin: top;
+            transition: transform var(--transition-speed) ease-in-out;
+            box-shadow: inset 0 -2px 5px rgba(0,0,0,0.05);
+            z-index: 4;
+        }
+
+        .flap-bottom {
+            clip-path: polygon(0 100%, 100% 100%, 50% 50%);
+            z-index: 2;
+        }
+
+        .flap-left {
+            clip-path: polygon(0 0, 50% 50%, 0 100%);
+            background-color: #f7f4ec; /* Slight shading */
+            z-index: 3;
+        }
+
+        .flap-right {
+            clip-path: polygon(100% 0, 50% 50%, 100% 100%);
+            background-color: #f7f4ec;
+            z-index: 3;
+        }
+
+        /* The Realistic Wax Seal */
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: var(--seal-color);
+            border-radius: 50%;
+            z-index: 10;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Complex shadow for organic look */
+            box-shadow: 
+                3px 3px 10px rgba(0,0,0,0.1),
+                inset -2px -2px 5px rgba(0,0,0,0.1),
+                inset 3px 3px 5px rgba(255,255,255,0.8);
+            transition: all 0.5s ease;
+        }
+
+        .wax-seal::after {
+            content: 'M&J'; /* Custom monogram from your image */
+            font-family: 'Cursive', serif;
+            font-size: 1.5rem;
+            color: rgba(0,0,0,0.2);
+            text-shadow: 1px 1px 1px rgba(255,255,255,0.5);
+        }
+
+        /* The Card Behind */
+        .inner-card {
+            position: absolute;
+            width: 90%;
+            height: 90%;
+            top: 5%;
+            left: 5%;
+            background: white;
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all var(--transition-speed) ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        /* OPENING ANIMATIONS */
+        .is-open .flap-top {
+            transform: rotateX(160deg);
+        }
+
+        .is-open .wax-seal {
+            transform: translate(-50%, -150%) rotateX(160deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .is-open .envelope {
+            opacity: 0;
+            pointer-events: none;
+            transition-delay: 0.8s;
+        }
+
+        .is-open .inner-card {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 100s;
+        }
+
+        /* The text from your image */
+        .instruction {
+            position: absolute;
+            bottom: 20%;
+            width: 100%;
+            text-align: center;
+            font-family: 'Brush Script MT', cursive;
+            font-size: 1.8rem;
+            color: #8c8a84;
+            z-index: 5;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        
+        .is-open .instruction { opacity: 0; }
+
+    </style>
+</head>
+<body>
+
+    <div class="noise"></div>
+
+    <div class="envelope-wrapper" id="wrapper">
+        <div class="envelope">
+            <div class="flap flap-top"></div>
+            <div class="flap flap-left"></div>
+            <div class="flap flap-right"></div>
+            <div class="flap flap-bottom"></div>
+            
+            <div class="wax-seal" id="seal"></div>
+            
+            <div class="instruction">
+                Esta invitación es <br> exclusiva para ti
+            </div>
+        </div>
+
+        <div class="inner-card">
+            </div>
+    </div>
+
+    <script>
+        const seal = document.getElementById('seal');
+        const wrapper = document.getElementById('wrapper');
+
+        seal.addEventListener('click', () => {
+            wrapper.classList.add('is-open');
+        });
+    </script>
+</body>
+</html>

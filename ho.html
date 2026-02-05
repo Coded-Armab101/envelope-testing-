@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Realistic Paper Envelope</title>
+    <style>
+        :root {
+            --paper-color: #fdfcf8;
+            --shadow: rgba(0, 0, 0, 0.15);
+            --fold-line: rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            background-color: #e5e2d9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            perspective: 1500px;
+        }
+
+        /* The Envelope Body */
+        .envelope {
+            position: relative;
+            width: 90vw; /* Full width approach */
+            max-width: 800px;
+            height: 450px;
+            background-color: var(--paper-color);
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Common Flap Style */
+        .flap {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background-color: var(--paper-color);
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E");
+        }
+
+        /* Bottom Flap (The large triangle pointing up) */
+        .bottom-flap {
+            clip-path: polygon(0% 100%, 50% 40%, 100% 100%);
+            background-color: #faf8f2;
+            box-shadow: inset 0 -5px 10px var(--fold-line);
+            z-index: 3;
+        }
+
+        /* Left & Right Flaps */
+        .side-flap-l {
+            clip-path: polygon(0% 0%, 55% 50%, 0% 100%);
+            background-color: #f7f4ec;
+            z-index: 2;
+        }
+
+        .side-flap-r {
+            clip-path: polygon(100% 0%, 45% 50%, 100% 100%);
+            background-color: #f7f4ec;
+            z-index: 2;
+        }
+
+        /* Top Flap (The closing flap) */
+        .top-flap {
+            clip-path: polygon(0% 0%, 100% 0%, 50% 55%);
+            background-color: var(--paper-color);
+            filter: drop-shadow(0 4px 5px rgba(0,0,0,0.1));
+            z-index: 4;
+            transition: transform 0.6s ease-in-out;
+            transform-origin: top;
+        }
+
+        /* The Content/Letter inside */
+        .letter {
+            width: 85%;
+            height: 80%;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            z-index: 1;
+            padding: 40px;
+            box-sizing: border-box;
+            transform: translateY(20px);
+            transition: transform 0.6s 0.3s;
+        }
+
+        /* Interaction: Open on hover */
+        .envelope:hover .top-flap {
+            transform: rotateX(160deg);
+            z-index: 0; /* Moves behind the letter when opened */
+        }
+
+        .envelope:hover .letter {
+            transform: translateY(-50px);
+        }
+
+        /* Stamp Detail */
+        .stamp {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            width: 60px;
+            height: 75px;
+            background: #d4a373;
+            border: 2px dashed rgba(255,255,255,0.5);
+            z-index: 5;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="envelope" id="env">
+        <div class="flap top-flap"></div>
+        
+        <div class="flap side-flap-l"></div>
+        <div class="flap side-flap-r"></div>
+        
+        <div class="flap bottom-flap"></div>
+        
+        <div class="letter">
+            <h2 style="margin:0; color:#555;">To Someone Special,</h2>
+            <p style="color: #777;">This is a realistic envelope built entirely with CSS and SVG noise. Hover over me to see the magic happen.</p>
+        </div>
+
+        <div class="stamp"></div>
+    </div>
+
+    <script>
+        const envelope = document.getElementById('env');
+        
+        // Add a slight 3D parallax tilt on mouse move
+        document.addEventListener('mousemove', (e) => {
+            let x = (window.innerWidth / 2 - e.pageX) / 40;
+            let y = (window.innerHeight / 2 - e.pageY) / 40;
+            
+            envelope.style.transform = `rotateX(${y}deg) rotateY(${-x}deg)`;
+        });
+    </script>
+</body>
+</html>
